@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_repair_ticket_receipt" model="ir.actions.report">
+        <field name="name">Reçu de dépôt</field>
+        <field name="model">repair.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">repair_ticket.report_repair_ticket_receipt</field>
+        <field name="print_report_name">'Recu de depot - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_repair_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_repair_ticket_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="repair_ticket.report_repair_ticket_receipt_document" t-lang="doc.partner_id.lang or 'fr_FR'"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_repair_ticket_receipt_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2 class="text-center mt-3 mb-4">Reçu de dépôt - Réparation</h2>
+
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <div><strong>Ticket :</strong> <span t-field="doc.name"/></div>
+                        <div><strong>Date de réception :</strong> <span t-field="doc.date_received"/></div>
+                        <div><strong>Date promise :</strong> <span t-field="doc.date_promised"/></div>
+                    </div>
+                    <div class="col-6">
+                        <div><strong>Client :</strong> <span t-field="doc.partner_id.name"/></div>
+                        <div><strong>Téléphone :</strong> <span t-field="doc.partner_phone"/></div>
+                        <div><strong>État :</strong> <span t-field="doc.state"/></div>
+                    </div>
+                </div>
+
+                <table class="table table-sm table-bordered">
+                    <tbody>
+                        <tr>
+                            <th style="width: 35%;">Appareil</th>
+                            <td>
+                                <span t-field="doc.device_brand"/>
+                                <span t-field="doc.device_model"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>IMEI / N° de série</th>
+                            <td><span t-field="doc.serial_number"/></td>
+                        </tr>
+                        <tr>
+                            <th>Panne signalée</th>
+                            <td><span t-field="doc.reported_fault"/></td>
+                        </tr>
+                        <tr>
+                            <th>Accessoires reçus</th>
+                            <td><span t-field="doc.accessories"/></td>
+                        </tr>
+                        <tr>
+                            <th>Prix annoncé</th>
+                            <td><span t-field="doc.price_quoted"/></td>
+                        </tr>
+                        <tr t-if="doc.deposit_amount">
+                            <th>Acompte reçu</th>
+                            <td><span t-field="doc.deposit_amount"/></td>
+                        </tr>
+                        <tr t-if="doc.price_quoted">
+                            <th>Reste à payer</th>
+                            <td><span t-field="doc.amount_due"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-4" style="font-size: 11px;">
+                    <h5>Conditions de dépôt</h5>
+                    <ol class="pl-3">
+                        <li>L'appareil est déposé pour diagnostic et réparation. Le prix annoncé peut être révisé si la panne constatée diffère de celle déclarée ; le client est informé avant toute intervention.</li>
+                        <li>L'acompte versé est déduit du prix final. Il n'est pas remboursable si le client renonce à la réparation après le début des travaux.</li>
+                        <li>Les données présentes sur l'appareil ne sont pas sauvegardées par l'atelier. Le client est invité à sauvegarder ses données avant le dépôt.</li>
+                        <li>L'appareil doit être retiré dans un délai de 90 jours à compter de la date de réception. Passé ce délai, l'atelier peut facturer des frais de garde et décline toute responsabilité en cas de perte ou de détérioration.</li>
+                        <li>La garantie porte uniquement sur la réparation effectuée, pendant 30 jours. Elle ne couvre pas les pannes différentes, les chocs, les dégâts liés à l'eau ou les interventions d'un tiers.</li>
+                        <li>L'atelier n'est pas responsable des accessoires qui ne sont pas mentionnés sur ce reçu.</li>
+                    </ol>
+                </div>
+
+                <div class="row mt-5">
+                    <div class="col-6">
+                        <div>Signature du client</div>
+                        <div class="mt-4" style="border-top: 1px solid #666; width: 70%; padding-top: 4px;">&#160;</div>
+                    </div>
+                    <div class="col-6">
+                        <div>Signature de l'atelier</div>
+                        <div class="mt-4" style="border-top: 1px solid #666; width: 70%; padding-top: 4px;">&#160;</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
