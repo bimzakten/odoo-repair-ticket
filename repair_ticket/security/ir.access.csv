@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_repair_ticket_user,repair.ticket utilisateur,repair.ticket,base.group_user,cru,
+access_repair_ticket_system,repair.ticket administrateur,repair.ticket,base.group_system,crud,

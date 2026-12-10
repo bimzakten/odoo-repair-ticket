@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="repair_ticket_view_list" model="ir.ui.view">
+        <field name="name">repair.ticket.list</field>
+        <field name="model">repair.ticket</field>
+        <field name="arch" type="xml">
+            <list string="Fiches de réparation" decoration-danger="is_late" decoration-muted="state == 'delivered'">
+                <field name="name"/>
+                <field name="date_received"/>
+                <field name="partner_id"/>
+                <field name="device_brand"/>
+                <field name="device_model"/>
+                <field name="serial_number" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'received'"
+                       decoration-warning="state == 'in_repair'"
+                       decoration-success="state == 'ready'"
+                       decoration-muted="state == 'delivered'"/>
+                <field name="date_promised"/>
+                <field name="is_late" column_invisible="True"/>
+                <field name="price_quoted" sum="Total annoncé"/>
+                <field name="deposit_amount" sum="Total acomptes" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="repair_ticket_view_form" model="ir.ui.view">
+        <field name="name">repair.ticket.form</field>
+        <field name="model">repair.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Fiche de réparation">
+                <header>
+                    <button name="action_print_receipt" type="object" string="Imprimer le reçu" class="btn-secondary"/>
+                    <button name="action_notify_ready" type="object" string="Prévenir par WhatsApp"
+                            class="btn-primary" invisible="state == 'delivered'"/>
+                    <button name="action_create_invoice" type="object" string="Créer la facture"
+                            class="btn-primary" invisible="invoice_id"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_view_invoice" type="object" string="Voir la facture"
+                            class="btn-secondary" invisible="not invoice_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received,in_repair,ready,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Client">
+                            <field name="partner_id"/>
+                            <field name="partner_phone" widget="phone"/>
+                        </group>
+                        <group string="Appareil">
+                            <field name="device_brand"/>
+                            <field name="device_model"/>
+                            <field name="serial_number"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Réparation">
+                            <field name="reported_fault"/>
+                            <field name="accessories"/>
+                        </group>
+                        <group string="Suivi">
+                            <field name="date_received"/>
+                            <field name="date_promised"/>
+                            <field name="date_delivered" invisible="not date_delivered"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Montants">
+                            <field name="price_quoted"/>
+                            <field name="deposit_amount"/>
+                            <field name="amount_due"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Facturation">
+                            <field name="invoice_id" invisible="not invoice_id"/>
+                            <field name="invoice_state" invisible="not invoice_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes internes">
+                            <field name="note" placeholder="Historique des interventions, pièces commandées..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="repair_ticket_view_search" model="ir.ui.view">
+        <field name="name">repair.ticket.search</field>
+        <field name="model">repair.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Fiches de réparation">
+                <field name="name" string="Référence"/>
+                <field name="partner_id" string="Client"/>
+                <field name="serial_number" string="IMEI / N° de série"/>
+                <field name="device_model" string="Modèle"/>
+                <separator/>
+                <filter name="filter_received" string="Reçus" domain="[('state', '=', 'received')]"/>
+                <filter name="filter_in_repair" string="En réparation" domain="[('state', '=', 'in_repair')]"/>
+                <filter name="filter_ready" string="Prêts" domain="[('state', '=', 'ready')]"/>
+                <filter name="filter_delivered" string="Livrés" domain="[('state', '=', 'delivered')]"/>
+                <separator/>
+                <filter name="filter_late" string="En retard"
+                        domain="[('date_promised', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', '!=', 'delivered')]"/>
+                <filter name="filter_today" string="Reçus aujourd'hui"
+                        domain="[('date_received', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="filter_my_tickets" string="Mes fiches"
+                        domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_brand" string="Marque" context="{'group_by': 'device_brand'}"/>
+                    <filter name="group_user" string="Technicien" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_date_received" string="Date de réception" context="{'group_by': 'date_received'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_repair_ticket" model="ir.actions.act_window">
+        <field name="name">Fiches de réparation</field>
+        <field name="res_model">repair.ticket</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="repair_ticket_view_search"/>
+        <field name="context">{'search_default_filter_received': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créer une fiche de réparation</p>
+            <p>
+                Enregistrez l'appareil déposé, imprimez le reçu d'acompte,
+                prévenez le client par WhatsApp quand l'appareil est prêt,
+                puis facturez la réparation.
+            </p>
+        </field>
+    </record>
+
+</odoo>

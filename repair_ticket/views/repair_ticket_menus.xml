@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_repair_root" name="Réparations" sequence="60"
+              web_icon="repair_ticket,static/description/icon.png"/>
+
+    <menuitem id="menu_repair_ticket" name="Fiches de réparation"
+              parent="menu_repair_root" action="action_repair_ticket" sequence="10"/>
+
+</odoo>
