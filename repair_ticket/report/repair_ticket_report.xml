@@ -73,16 +73,9 @@
                     </tbody>
                 </table>
 
-                <div class="mt-4" style="font-size: 11px;">
+                <div class="mt-4" style="font-size: 11px;" t-if="doc.company_id.repair_ticket_terms">
                     <h5>Conditions de dépôt</h5>
-                    <ol class="pl-3">
-                        <li>L'appareil est déposé pour diagnostic et réparation. Le prix annoncé peut être révisé si la panne constatée diffère de celle déclarée ; le client est informé avant toute intervention.</li>
-                        <li>L'acompte versé est déduit du prix final. Il n'est pas remboursable si le client renonce à la réparation après le début des travaux.</li>
-                        <li>Les données présentes sur l'appareil ne sont pas sauvegardées par l'atelier. Le client est invité à sauvegarder ses données avant le dépôt.</li>
-                        <li>L'appareil doit être retiré dans un délai de 90 jours à compter de la date de réception. Passé ce délai, l'atelier peut facturer des frais de garde et décline toute responsabilité en cas de perte ou de détérioration.</li>
-                        <li>La garantie porte uniquement sur la réparation effectuée, pendant 30 jours. Elle ne couvre pas les pannes différentes, les chocs, les dégâts liés à l'eau ou les interventions d'un tiers.</li>
-                        <li>L'atelier n'est pas responsable des accessoires qui ne sont pas mentionnés sur ce reçu.</li>
-                    </ol>
+                    <div t-field="doc.company_id.repair_ticket_terms"/>
                 </div>
 
                 <div class="row mt-5">

@@ -63,7 +63,8 @@ class RepairTicket(models.Model):
         'res.users', string="Technicien", default=lambda self: self.env.user,
         help="Personne qui suit la réparation.")
     invoice_id = fields.Many2one(
-        'account.move', string="Facture", readonly=True, copy=False, index='btree_not_null')
+        'account.move', string="Facture", readonly=True, copy=False, index='btree_not_null',
+        check_company=True)
     invoice_state = fields.Selection(
         related='invoice_id.state', string="État de la facture")
     is_late = fields.Boolean(
@@ -113,15 +114,23 @@ class RepairTicket(models.Model):
             label += " (%s)" % fault
         return label
 
+    def _format_amount(self, amount):
+        self.ensure_one()
+        return formatLang(self.env, amount, currency_obj=self.currency_id)
+
     def _ready_message(self):
         self.ensure_one()
         device = ' '.join(part for part in (self.device_brand, self.device_model) if part)
         message = "Bonjour %s, votre %s est prêt à être retiré." % (
             self.partner_id.name or '', device or 'appareil')
         message += " Ticket %s." % self.name
-        if self.price_quoted:
-            message += " Montant à régler : %s." % formatLang(
-                self.env, self.price_quoted, currency_obj=self.currency_id)
+        if self.price_quoted and self.amount_due <= 0:
+            message += " La réparation est déjà réglée."
+        elif self.deposit_amount:
+            message += " Solde à régler : %s, acompte de %s déjà versé." % (
+                self._format_amount(self.amount_due), self._format_amount(self.deposit_amount))
+        elif self.price_quoted:
+            message += " Montant à régler : %s." % self._format_amount(self.price_quoted)
         if self.accessories:
             message += " Pensez à reprendre les accessoires déposés avec l'appareil."
         company = self.company_id or self.env.company
@@ -169,13 +178,17 @@ class RepairTicket(models.Model):
         }
 
     def action_create_invoice(self):
-        """Create (or reuse) the customer invoice for this ticket."""
+        """Create (or reuse) the invoice and register the deposit already received."""
         self.ensure_one()
         if self.invoice_id:
             return self.action_view_invoice()
         if not self.price_quoted:
             raise UserError(
                 "Renseignez d'abord le prix annoncé : la facture se crée à partir de ce montant.")
+        if self.deposit_amount > self.price_quoted:
+            raise UserError(
+                "L'acompte reçu dépasse le prix annoncé.\n"
+                "Corrigez l'un des deux montants avant de créer la facture.")
         try:
             self.env['account.move'].check_access('create')
         except AccessError:
@@ -194,7 +207,23 @@ class RepairTicket(models.Model):
             })],
         })
         self.invoice_id = invoice.id
+        invoice.action_post()
+        if self.deposit_amount:
+            self._register_deposit_payment(invoice)
         return self.action_view_invoice()
+
+    def _register_deposit_payment(self, invoice):
+        """Register the deposit already received as a payment on the invoice."""
+        self.ensure_one()
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.ids,
+        ).create({
+            'amount': self.deposit_amount,
+            'payment_date': fields.Date.context_today(self),
+            'communication': "Acompte %s" % self.name,
+        })
+        wizard._create_payments()
 
     def action_view_invoice(self):
         self.ensure_one()

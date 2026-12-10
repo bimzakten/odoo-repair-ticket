@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <!-- Conditions de depot d'exemple : a adapter ou a supprimer avant toute utilisation reelle. -->
+        <record id="base.main_company" model="res.company">
+            <field name="repair_ticket_terms" type="html">
+                <p><strong>EXEMPLE de conditions de dépôt, à adapter avant utilisation.</strong></p>
+                <p>L'appareil doit être retiré dans un délai de 30 jours. Passé ce délai, des frais de garde peuvent être facturés.
+                La garantie porte uniquement sur la réparation effectuée. Les données présentes sur l'appareil ne sont pas
+                sauvegardées par l'atelier.</p>
+            </field>
+        </record>
+
+        <record id="demo_partner_client" model="res.partner">
+            <field name="name">Amine Berrada (démo)</field>
+            <field name="phone">+212 6 12 34 56 78</field>
+            <field name="country_id" ref="base.ma"/>
+        </record>
+
+        <record id="demo_repair_ticket_1" model="repair.ticket">
+            <field name="partner_id" ref="demo_partner_client"/>
+            <field name="device_brand">Samsung</field>
+            <field name="device_model">Galaxy A54</field>
+            <field name="serial_number">356789012345678</field>
+            <field name="reported_fault">Écran cassé, la dalle ne répond plus au toucher.</field>
+            <field name="accessories">Chargeur, coque</field>
+            <field name="price_quoted">450.0</field>
+            <field name="deposit_amount">100.0</field>
+            <field name="state">in_repair</field>
+        </record>
+
+        <record id="demo_repair_ticket_2" model="repair.ticket">
+            <field name="partner_id" ref="demo_partner_client"/>
+            <field name="device_brand">HP</field>
+            <field name="device_model">Pavilion 15</field>
+            <field name="serial_number">5CD1234ABC</field>
+            <field name="reported_fault">Ne démarre plus après une surtension.</field>
+            <field name="price_quoted">600.0</field>
+            <field name="state">received</field>
+        </record>
+
+</odoo>

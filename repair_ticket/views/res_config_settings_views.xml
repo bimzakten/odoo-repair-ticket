@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.repair.ticket</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Réparations" string="Réparations" name="repair_ticket_settings"
+                     logo="/repair_ticket/static/description/icon.png">
+                    <block title="Reçu de dépôt" name="repair_ticket_receipt">
+                        <setting id="repair_ticket_terms_setting" string="Conditions de dépôt"
+                                 help="Texte imprimé au bas du reçu de dépôt. Laisser vide pour n'imprimer aucune condition.">
+                            <field name="repair_ticket_terms"
+                                   placeholder="Exemple : l'appareil doit être retiré dans un délai de 30 jours."/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
