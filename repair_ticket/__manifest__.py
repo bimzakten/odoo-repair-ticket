@@ -22,6 +22,7 @@ Interface en français. Dépendances : base, web, account.
     'category': "Services/Field Service",
     'version': "20.0.1.1.0",
     'license': "LGPL-3",
+    'images': ['static/description/cover.png'],
     'depends': ["base", "web", "account"],
     'data': [
         'security/ir.access.csv',
